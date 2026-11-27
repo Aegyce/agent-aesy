@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Aesy General Agent">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#1E293B"/>
+  <rect x="7" y="7" width="50" height="50" rx="11" fill="none" stroke="#8C2F39" stroke-width="2"/>
+  <path d="M32 14L44 48H38.5L35.8 40H28.2L25.5 48H20L32 14ZM29.6 35.4H34.4L32 27.6L29.6 35.4Z" fill="#F8FAFC"/>
+  <circle cx="46.5" cy="17.5" r="4" fill="#8C2F39"/>
+  <circle cx="46.5" cy="17.5" r="1.6" fill="#F8FAFC"/>
+</svg>

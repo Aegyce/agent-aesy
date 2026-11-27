@@ -1,0 +1,20 @@
+schema_version = "aegyce-memory/1"
+shared = false
+
+[[fields]]
+name = "task_summary"
+field_type = "string"
+is_required = true
+description = "Concise summary of the completed task and verified facts."
+
+[[fields]]
+name = "domain"
+field_type = "string"
+is_required = false
+description = "Primary routing domain used during task execution."
+
+[[fields]]
+name = "constraints_observed"
+field_type = "string"
+is_required = false
+description = "Key constraints, gaps, or verification boundaries noted."

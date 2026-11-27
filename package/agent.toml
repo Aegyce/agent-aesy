@@ -1,0 +1,36 @@
+schema_version = "aegyce-agent/1"
+agent_id = "aesy"
+version = "1.0.0"
+display_name = "Aesy"
+summary = "Built-in general-purpose Aegyce agent for structured analysis, GB/T 9704-2012 Gongwen drafting, and read-only system inspection."
+icon = "assets/icon.svg"
+kind = "general"
+knowledge = "knowledge/index.toml"
+memory = "memory/schema.toml"
+skills = ["general-analysis", "gongwen-drafting", "system-inspection"]
+
+[source]
+namespace = "aegyce"
+name = "aesy"
+architecture = "aegyce-agent-v1"
+
+[routing]
+domains = ["general", "analysis", "gongwen", "system-inspection"]
+intents = ["general-assistance", "structured-analysis", "gongwen-drafting", "system-inspection"]
+keywords = ["analysis", "summary", "gongwen", "公文", "system", "inspection", "status"]
+scope = ["general-purpose", "document-drafting", "read-only-inspection"]
+excludes = ["raw-bash", "privileged-mutation", "destructive-admin"]
+
+[rules]
+entry = "rules/AGENT.md"
+
+[[rules.conditional]]
+path = "rules/conditional/gongwen.md"
+intent = "gongwen-drafting"
+skill = "gongwen-drafting"
+
+[runtime.python]
+version = "3.12"
+
+[permissions]
+capabilities = ["knowledge.read", "memory.read", "system.inspect.readonly"]

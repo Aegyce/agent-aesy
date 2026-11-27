@@ -1,0 +1,9 @@
+name = "sys-inspect"
+description = "Perform safe read-only system inspection of /proc/uptime, /proc/meminfo, /proc/loadavg, root filesystem capacity, and uname metadata."
+builder = "python"
+sources = ["inspect.py"]
+permissions = ["system.inspect.readonly"]
+
+[input_schema]
+type = "object"
+additionalProperties = false
