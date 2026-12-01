@@ -1,5 +1,5 @@
-name = "sys-inspect"
-description = "Perform safe read-only system inspection of /proc/uptime, /proc/meminfo, /proc/loadavg, root filesystem capacity, and uname metadata."
+name = "sys_inspect"
+description = "Inspect the visible system overview, CPU, memory, root disk, network interfaces, processes or installed tools."
 builder = "python"
 sources = ["inspect.py"]
 permissions = ["system.inspect.readonly"]
@@ -7,3 +7,8 @@ permissions = ["system.inspect.readonly"]
 [input_schema]
 type = "object"
 additionalProperties = false
+
+[input_schema.properties.section]
+type = "string"
+enum = ["overview", "cpu", "memory", "disk", "network", "processes", "tools", "all"]
+default = "overview"

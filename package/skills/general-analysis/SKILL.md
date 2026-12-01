@@ -10,7 +10,7 @@ Use this skill for cross-domain technical analysis, document synthesis, option c
 ## Workflow
 
 1. **Clarify Scope & Criteria**: Extract the target question, evaluation criteria, constraints, and expected deliverable format from the task input.
-2. **Gather Verified Evidence**: Inspect only the provided context, `knowledge/` references, or read-only `sys-inspect` tool output when host state is relevant.
+2. **Gather Verified Evidence**: Consult the provided context and package knowledge. Use the tools in `rules/AGENT.md` when the question depends on current information, system state or workspace files.
 3. **Analyze & Compare**:
    - Separate observed facts, constraints, and assumptions.
    - Compare alternatives across concrete dimensions (correctness, risk, operational cost, reversibility) instead of vague adjectives.

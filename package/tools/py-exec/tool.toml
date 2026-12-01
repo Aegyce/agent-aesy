@@ -1,0 +1,17 @@
+name = "python_run"
+description = "Run Python code or a workspace script with the package interpreter and a 60-second deadline. Return bounded stdout, stderr and exit status."
+builder = "python"
+sources = ["run.py"]
+permissions = ["workspace.python"]
+
+[input_schema]
+type = "object"
+additionalProperties = false
+oneOf = [{ required = ["code"] }, { required = ["script"] }]
+
+[input_schema.properties.code]
+type = "string"
+
+[input_schema.properties.script]
+type = "string"
+description = "Path to a regular script under /workspace."

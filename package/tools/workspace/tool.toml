@@ -1,0 +1,25 @@
+name = "workspace_fs"
+description = "List a directory, read or replace a UTF-8 file, or search recursively by filename glob under /workspace."
+builder = "python"
+sources = ["fs.py"]
+permissions = ["workspace.read", "workspace.write"]
+
+[input_schema]
+type = "object"
+required = ["op", "path"]
+additionalProperties = false
+
+[input_schema.properties.op]
+type = "string"
+enum = ["list", "read", "write", "search"]
+
+[input_schema.properties.path]
+type = "string"
+
+[input_schema.properties.pattern]
+type = "string"
+description = "Filename glob for search."
+
+[input_schema.properties.content]
+type = "string"
+description = "UTF-8 text for write."

@@ -1,8 +1,14 @@
 """Safe read-only system inspection tool for Aesy."""
 
-import json
+from itertools import islice
 import os
 from pathlib import Path
+import shutil
+import socket
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from tool_io import Parser, run_tool
 
 
 def read_uptime():
@@ -121,9 +127,54 @@ def collect_inspection():
     }
 
 
-def main():
-    print(json.dumps(collect_inspection(), ensure_ascii=False, indent=2))
+def cpu():
+    return {"logical_cpus": os.cpu_count(), "available_cpus": len(os.sched_getaffinity(0)),
+            "architecture": os.uname().machine, "loadavg": read_loadavg()}
+
+
+def network():
+    interfaces = socket.if_nameindex()
+    return {"interfaces": [{"index": index, "name": name} for index, name in interfaces[:64]],
+            "truncated": len(interfaces) > 64}
+
+
+def processes():
+    rows = []
+    with os.scandir("/proc") as proc:
+        pids = (entry.name for entry in proc if entry.name.isdecimal())
+        for pid in islice(pids, 65):
+            try:
+                name = (Path("/proc") / pid / "comm").read_bytes()[:64].decode("utf-8", "replace")
+            except (FileNotFoundError, PermissionError):
+                continue
+            rows.append({"pid": int(pid), "name": name.rstrip("\n")})
+        truncated = len(rows) > 64 or next(pids, None) is not None
+    return {"processes": sorted(rows[:64], key=lambda row: row["pid"]), "truncated": truncated}
+
+
+def tools():
+    return {name: shutil.which(name) for name in
+            ("python3.12", "sh", "bash", "df", "ip", "ps", "lsblk", "systemctl", "git")}
+
+
+SECTIONS = {"overview": collect_inspection, "cpu": cpu, "memory": read_meminfo,
+            "disk": read_root_filesystem, "network": network, "processes": processes, "tools": tools}
+
+
+def inspect_section(name):
+    try:
+        return SECTIONS[name]()
+    except OSError as error:
+        return {"error": str(error)}
+
+
+def handle(args):
+    if args.section == "all":
+        return {name: inspect_section(name) for name in SECTIONS}
+    return inspect_section(args.section)
 
 
 if __name__ == "__main__":
-    main()
+    parser = Parser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--section", choices=[*SECTIONS, "all"], default="overview")
+    sys.exit(run_tool(parser, handle))

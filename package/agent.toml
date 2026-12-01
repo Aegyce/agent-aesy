@@ -2,12 +2,12 @@ schema_version = "aegyce-agent/1"
 agent_id = "aesy"
 version = "1.0.0"
 display_name = "Aesy"
-summary = "Built-in general-purpose Aegyce agent for structured analysis, GB/T 9704-2012 Gongwen drafting, and read-only system inspection."
+summary = "Built-in general-purpose Aegyce agent for structured analysis, Gongwen drafting, system troubleshooting, web research, workspace files, and Python execution."
 icon = "assets/icon.svg"
 kind = "general"
 knowledge = "knowledge/index.toml"
 memory = "memory/schema.toml"
-skills = ["general-analysis", "gongwen-drafting", "system-inspection"]
+skills = ["general-analysis", "gongwen-drafting", "system-inspection", "web-research", "workspace-coding"]
 
 [source]
 namespace = "aegyce"
@@ -15,11 +15,11 @@ name = "aesy"
 architecture = "aegyce-agent-v1"
 
 [routing]
-domains = ["general", "analysis", "gongwen", "system-inspection"]
-intents = ["general-assistance", "structured-analysis", "gongwen-drafting", "system-inspection"]
-keywords = ["analysis", "summary", "gongwen", "公文", "system", "inspection", "status"]
-scope = ["general-purpose", "document-drafting", "read-only-inspection"]
-excludes = ["raw-bash", "privileged-mutation", "destructive-admin"]
+domains = ["general", "analysis", "gongwen", "system-inspection", "web-research", "workspace-coding"]
+intents = ["general-assistance", "structured-analysis", "gongwen-drafting", "system-inspection", "web-research", "workspace-coding"]
+keywords = ["analysis", "summary", "gongwen", "公文", "system", "inspection", "status", "troubleshooting", "web search", "web fetch", "workspace", "files", "python", "script", "系统排查", "网页搜索", "网页读取", "工作区文件", "脚本执行"]
+scope = ["general-purpose", "document-drafting", "read-only-inspection", "web-research", "workspace-coding"]
+excludes = ["privileged-mutation", "destructive-admin"]
 
 [rules]
 entry = "rules/AGENT.md"
@@ -33,4 +33,4 @@ skill = "gongwen-drafting"
 version = "3.12"
 
 [permissions]
-capabilities = ["knowledge.read", "memory.read", "system.inspect.readonly"]
+capabilities = ["knowledge.read", "memory.read", "system.inspect.readonly", "web.search", "web.fetch", "workspace.read", "workspace.write", "workspace.python", "system.exec"]
