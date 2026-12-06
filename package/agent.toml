@@ -1,6 +1,6 @@
 schema_version = "aegyce-agent/1"
 agent_id = "aesy"
-version = "1.0.0"
+version = "1.0"
 display_name = "Aesy"
 summary = "Built-in general-purpose Aegyce agent for structured analysis, Gongwen drafting, system troubleshooting, web research, workspace files, and Python execution."
 icon = "assets/icon.svg"

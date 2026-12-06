@@ -2,7 +2,7 @@
 
 [![English (current)](https://img.shields.io/badge/English-current-8C2F39?style=flat-square)](README.md)
 
-Aesy (`1.0.0`) is the built-in general-purpose agent (`kind = "general"`) for Aegyce OS. When `Requirement` cannot match a specialized domain agent, it delegates execution to Aesy.
+Aesy (`1.0`) is the built-in general-purpose agent (`kind = "general"`) for Aegyce OS. When `Requirement` cannot match a specialized domain agent, it delegates execution to Aesy.
 
 ## Skills
 
