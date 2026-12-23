@@ -1,0 +1,82 @@
+name: Release .agt package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. v1.0)'
+        required: true
+        default: 'v1.0'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-agt-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-agt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out release tag
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Verify .agt package checksum and release assets
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a two-part release tag such as v1.0, got: $TAG" >&2
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          AGT_FILE="aesy-${VERSION}.agt"
+          SHA_FILE="${AGT_FILE}.sha256"
+          cd packaging/dist
+          for asset in "$AGT_FILE" "$SHA_FILE" official-publisher-ca.pem official-publisher-crl.pem; do
+            test -f "$asset" || { echo "Missing release asset: packaging/dist/$asset" >&2; exit 1; }
+          done
+          sha256sum -c "$SHA_FILE"
+
+      - name: Publish GitHub Release with .agt assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          VERSION="${TAG#v}"
+          ASSETS=(
+            "packaging/dist/aesy-${VERSION}.agt"
+            "packaging/dist/aesy-${VERSION}.agt.sha256"
+            "packaging/dist/official-publisher-ca.pem"
+            "packaging/dist/official-publisher-crl.pem"
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            NOTES_FILE="$(mktemp)"
+            {
+              printf 'Signed Aesy %s (`.agt`) built-in agent package for Aegyce OS %s.\n\n' "$VERSION" "$VERSION"
+              printf 'Manifest and signature are bound to `META-INF/descriptor.pb`.\n\n'
+              printf -- '- Verify checksum: `sha256sum -c aesy-%s.agt.sha256`\n' "$VERSION"
+              printf -- '- Inspect package: `agt inspect aesy-%s.agt`\n' "$VERSION"
+              printf -- '- Verify signature: `agt verify aesy-%s.agt`\n' "$VERSION"
+            } > "$NOTES_FILE"
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --verify-tag \
+              --title "Aesy ${VERSION}" \
+              --notes-file "$NOTES_FILE"
+            rm -f "$NOTES_FILE"
+          fi
